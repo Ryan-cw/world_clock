@@ -24,10 +24,10 @@ public enum CityCatalog {
     public static func localCity() -> CityDefinition {
         CityDefinition(
             id: "local",
-            name: "本地时间",
-            englishName: "Local time",
-            country: "当前时区",
-            timeZoneIdentifier: TimeZone.current.identifier
+            name: "北京时间",
+            englishName: "Beijing Time",
+            country: "中国",
+            timeZoneIdentifier: "Asia/Shanghai"
         )
     }
 

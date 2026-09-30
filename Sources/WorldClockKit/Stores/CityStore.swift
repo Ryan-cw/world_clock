@@ -13,7 +13,10 @@ public final class CityStore: ObservableObject {
 
         let catalog = Dictionary(uniqueKeysWithValues: CityCatalog.all.map { ($0.id, $0) })
         let savedIDs = defaults.stringArray(forKey: storageKey)
-        let ids = savedIDs?.isEmpty == false ? savedIDs! : ["local", "beijing", "london", "new-york", "tokyo"]
+        var ids = savedIDs?.isEmpty == false ? savedIDs! : ["local", "london", "new-york", "tokyo"]
+        if ids.contains("local") {
+            ids.removeAll { $0 == "beijing" }
+        }
         self.cities = ids.compactMap { id in
             if id == "local" { return CityCatalog.localCity() }
             return catalog[id]

@@ -35,7 +35,7 @@ public enum TimeFormatter {
         var cityCalendar = Calendar(identifier: .gregorian)
         cityCalendar.timeZone = timeZone
         var localCalendar = Calendar(identifier: .gregorian)
-        localCalendar.timeZone = .current
+        localCalendar.timeZone = CityCatalog.localCity().timeZone
         let cityComponents = cityCalendar.dateComponents([.year, .month, .day], from: date)
         let localComponents = localCalendar.dateComponents([.year, .month, .day], from: date)
 
@@ -55,7 +55,7 @@ public enum TimeFormatter {
     }
 
     public static func offsetString(for date: Date, in timeZone: TimeZone) -> String {
-        let seconds = timeZone.secondsFromGMT(for: date) - TimeZone.current.secondsFromGMT(for: date)
+        let seconds = timeZone.secondsFromGMT(for: date) - CityCatalog.localCity().timeZone.secondsFromGMT(for: date)
         guard seconds != 0 else { return "本地" }
         let sign = seconds >= 0 ? "+" : "−"
         let absolute = abs(seconds)

@@ -9,6 +9,15 @@ final class WorldClockTests: XCTestCase {
         XCTAssertEqual(Set(ids).count, ids.count)
     }
 
+    func testLocalCityUsesBeijingTime() {
+        let local = CityCatalog.localCity()
+
+        XCTAssertEqual(local.name, "北京时间")
+        XCTAssertEqual(local.country, "中国")
+        XCTAssertEqual(local.timeZoneIdentifier, "Asia/Shanghai")
+        XCTAssertEqual(TimeFormatter.offsetString(for: Date(), in: local.timeZone), "本地")
+    }
+
     func testNTPPacketCalculatesOffsetAndRoundTrip() throws {
         let requestDate = Date(timeIntervalSince1970: 100)
         let request = NTPPacket.makeRequest(at: requestDate)
@@ -34,6 +43,7 @@ final class WorldClockTests: XCTestCase {
         let suiteName = "WorldClockTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set(["local", "new-york", "tokyo"], forKey: "WorldClock.cityIDs")
 
         let store = CityStore(defaults: defaults)
         let london = CityCatalog.all.first { $0.id == "london" }!
@@ -41,12 +51,24 @@ final class WorldClockTests: XCTestCase {
         store.add(london)
         XCTAssertEqual(store.cities.filter { $0.id == "london" }.count, 1)
 
-        store.move(fromOffsets: IndexSet(integer: 2), toOffset: 0)
+        store.move(fromOffsets: IndexSet(integer: 3), toOffset: 1)
         let reloaded = CityStore(defaults: defaults)
-        XCTAssertEqual(reloaded.cities.first?.id, "london")
+        XCTAssertEqual(Array(reloaded.cities.map(\.id).prefix(3)), ["local", "london", "new-york"])
 
-        store.move(cityID: "london", before: "beijing")
-        XCTAssertEqual(Array(store.cities.map(\.id).prefix(3)), ["local", "london", "beijing"])
+        store.move(cityID: "tokyo", before: "local")
+        XCTAssertEqual(Array(store.cities.map(\.id).prefix(3)), ["tokyo", "local", "london"])
+    }
+
+    @MainActor
+    func testCityStoreRemovesDuplicateBeijingAfterLocalTimezoneMigration() {
+        let suiteName = "WorldClockTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set(["local", "beijing", "london"], forKey: "WorldClock.cityIDs")
+
+        let store = CityStore(defaults: defaults)
+
+        XCTAssertEqual(store.cities.map(\.id), ["local", "london"])
     }
 
     func testTimeFormattingRecognizesDayRelationAndOffset() {
