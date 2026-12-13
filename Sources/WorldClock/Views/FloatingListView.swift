@@ -96,7 +96,7 @@ private struct FloatingListContent: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
         }
-        .scrollIndicators(.automatic)
+        .scrollIndicators(.hidden)
         .onTapGesture(perform: openMainWindow)
         .accessibilityHint("点击打开完整窗口")
     }
