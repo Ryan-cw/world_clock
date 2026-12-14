@@ -5,7 +5,7 @@
 ```text
 WorldClockApp
 ├── ContentView
-│   ├── ClockTimelineView → CityCardView
+│   ├── ClockTimelineView → TimezoneRibbon → CityCardView
 │   ├── AddCityView
 │   └── SyncPopoverView
 ├── FloatingListWindowController
@@ -22,11 +22,15 @@ WorldClockApp
 - `Models/City.swift`：城市定义、IANA 时区和内置城市目录。
 - `Models/DisplaySettings.swift`：显示精度、外观模式和联网校时状态模型。
 - `Stores/CityStore.swift`：城市列表、去重、排序和 `UserDefaults` 持久化。
-- `Support/TimeFormatter.swift`：按城市时区生成时间、日期和时差文本。
+- `Support/TimeFormatter.swift`：按城市时区生成时间、日期、UTC 偏移和相对北京时间的时差文本。
 - `Services/NTPClient.swift`：UDP NTP 请求、响应校验和样本计算。
 - `Services/NetworkTimeService.swift`：启动、网络恢复、30 分钟周期校时，以及单调时钟锚点。
-- `Views/ContentView.swift`：主窗口工具栏、卡片网格和精度刷新策略。
-- `Views/FloatingListView.swift`：无标题栏悬浮列表、窗口拖动区、列表排序和回到主窗口。
+- `Views/ContentView.swift`：主窗口控制区、时区昼夜带、三列卡片网格、搜索和精度刷新策略。
+- `Views/CityBadgeViews.swift`：城市国旗、当地日夜状态标记。
+- `Views/SolarArcView.swift`：城市中心坐标对应的日出、日落时间和 24 小时轨迹估算。
+- `Views/FloatingListView.swift`：原生标题栏悬浮列表、列表排序、隐藏滚动指示器和回到主窗口。
+- `Views/SettingsView.swift`：外观选项、联网校时状态、时间精度和 12 / 24 小时制。
+- `Views/AddCityView.swift`：按中文名、英文名、国家 / 地区或时区搜索并添加城市。
 - `App/WorldClockApp.swift`：应用场景、设置窗口和 `NSPanel` 生命周期。
 
 ## 刷新和校时
@@ -42,8 +46,9 @@ WorldClockApp
 
 - 主窗口卡片和悬浮列表都以 `CityStore` 的数组顺序为准。
 - 拖拽城市行触发 `move(cityID:before:)`；上移 / 下移菜单是键盘和辅助操作备用路径。
-- 悬浮窗口仅顶部窄区域调用 `performDrag(with:)`，防止拖动城市行时把整个窗口带走。
-- 悬浮列表没有标题栏或边框；点击信息区域隐藏悬浮面板并打开已有主窗口。
+- 悬浮窗口使用原生标题栏移动；列表行仅负责排序，滚动指示器隐藏。
+- 悬浮面板关闭后可从主窗口按钮重新打开；点击城市信息隐藏悬浮面板并打开已有主窗口。
+- 城市卡片的日出 / 日落由城市中心坐标和当地日期估算；目录未收录坐标的城市不显示该轨迹。
 
 ## 持久化和安全边界
 

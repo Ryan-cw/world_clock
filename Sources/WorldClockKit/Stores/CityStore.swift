@@ -13,7 +13,7 @@ public final class CityStore: ObservableObject {
 
         let catalog = Dictionary(uniqueKeysWithValues: CityCatalog.all.map { ($0.id, $0) })
         let savedIDs = defaults.stringArray(forKey: storageKey)
-        var ids = savedIDs?.isEmpty == false ? savedIDs! : ["local", "london", "new-york", "tokyo"]
+        var ids = savedIDs?.isEmpty == false ? savedIDs! : ["local", "london", "new-york", "tokyo", "shenzhen"]
         if ids.contains("local") {
             ids.removeAll { $0 == "beijing" }
         }

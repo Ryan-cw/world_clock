@@ -3,6 +3,7 @@ import WorldClockKit
 
 struct AddCityView: View {
     @EnvironmentObject private var cityStore: CityStore
+    @EnvironmentObject private var timeService: NetworkTimeService
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
@@ -20,32 +21,57 @@ struct AddCityView: View {
     var body: some View {
         NavigationStack {
             List(filteredCities) { city in
-                HStack(spacing: 12) {
+                HStack(spacing: 11) {
+                    CityFlagView(city: city)
+                        .font(.title2)
+
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(city.name).font(.headline)
-                        Text("\(city.englishName) · \(city.country)")
+                        HStack(spacing: 7) {
+                            Text(city.name)
+                                .font(.system(size: 14, weight: .semibold))
+                            Text(city.englishName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        Text(city.country)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    Spacer()
+
+                    Spacer(minLength: 8)
+
+                    Text(TimeFormatter.utcOffsetString(for: timeService.currentDate(), in: city.timeZone))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 74, alignment: .trailing)
+
                     if cityStore.isAdded(city) {
-                        Label("已添加", systemImage: "checkmark")
-                            .font(.caption)
+                        Label("已添加", systemImage: "checkmark.circle.fill")
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
+                            .frame(width: 74, alignment: .trailing)
                     } else {
-                        Button("添加") {
+                        Button {
                             cityStore.add(city)
+                        } label: {
+                            Label("添加", systemImage: "plus")
+                                .labelStyle(.titleAndIcon)
                         }
                         .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        .frame(width: 74, alignment: .trailing)
                     }
                 }
                 .padding(.vertical, 3)
             }
+            .listStyle(.inset)
             .searchable(text: $query, prompt: "搜索城市、国家或时区")
             .navigationTitle("添加城市")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
+                        .buttonStyle(.borderedProminent)
                 }
             }
             .overlay {
@@ -54,6 +80,6 @@ struct AddCityView: View {
                 }
             }
         }
-        .frame(minWidth: 460, minHeight: 520)
+        .frame(minWidth: 520, minHeight: 540)
     }
 }

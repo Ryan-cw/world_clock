@@ -1,9 +1,14 @@
 import Foundation
 
 public enum TimeFormatter {
-    public static func clockString(for date: Date, in timeZone: TimeZone, precision: DisplayPrecision) -> String {
+    public static func clockString(
+        for date: Date,
+        in timeZone: TimeZone,
+        precision: DisplayPrecision,
+        uses24Hour: Bool = true
+    ) -> String {
         var style = Date.FormatStyle()
-            .hour(.twoDigits(amPM: .omitted))
+            .hour(.twoDigits(amPM: uses24Hour ? .omitted : .abbreviated))
             .minute(.twoDigits)
         if precision != .minute {
             style = style.second(.twoDigits)
@@ -60,5 +65,12 @@ public enum TimeFormatter {
         let sign = seconds >= 0 ? "+" : "−"
         let absolute = abs(seconds)
         return String(format: "%@%02d:%02d", sign, absolute / 3600, (absolute % 3600) / 60)
+    }
+
+    public static func utcOffsetString(for date: Date, in timeZone: TimeZone) -> String {
+        let seconds = timeZone.secondsFromGMT(for: date)
+        let sign = seconds >= 0 ? "+" : "−"
+        let absolute = abs(seconds)
+        return String(format: "UTC%@%02d:%02d", sign, absolute / 3600, (absolute % 3600) / 60)
     }
 }

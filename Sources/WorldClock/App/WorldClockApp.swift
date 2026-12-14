@@ -18,11 +18,12 @@ struct WorldClockApp: App {
                 .environmentObject(floatingListWindow)
                 .preferredColorScheme(colorScheme)
         }
-        .defaultSize(width: 860, height: 620)
+        .defaultSize(width: 1024, height: 700)
         .windowResizability(.contentMinSize)
 
         Settings {
             SettingsView()
+                .environmentObject(timeService)
                 .preferredColorScheme(colorScheme)
         }
     }
@@ -66,11 +67,13 @@ final class FloatingListWindowController: NSObject, ObservableObject {
             .environmentObject(cityStore)
             .environmentObject(timeService)
         let panel = FloatingPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 320),
-            styleMask: [.borderless, .resizable],
+            contentRect: NSRect(x: 0, y: 0, width: 360, height: 520),
+            styleMask: [.titled, .closable, .resizable],
             backing: .buffered,
             defer: false
         )
+        panel.title = "World Clock"
+        panel.titlebarAppearsTransparent = true
         panel.contentView = NSHostingView(rootView: rootView)
         panel.isFloatingPanel = true
         panel.level = .floating
@@ -79,9 +82,9 @@ final class FloatingListWindowController: NSObject, ObservableObject {
         panel.collectionBehavior = [.fullScreenAuxiliary]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = false
-        panel.minSize = NSSize(width: 300, height: 160)
-        panel.maxSize = NSSize(width: 500, height: 700)
+        panel.hasShadow = true
+        panel.minSize = NSSize(width: 320, height: 400)
+        panel.maxSize = NSSize(width: 460, height: 720)
         panel.isReleasedWhenClosed = false
         panel.center()
         self.panel = panel
